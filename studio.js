@@ -183,11 +183,15 @@ export function buildStudio(scene, bg) {
   }
   // Blender-rendered room behind the canvas: hide our stand-in room, turn the desk + laptop into
   // invisible cut-outs (depth only) so the penguin still disappears behind them, and catch his shadow.
+  // hide every stand-in piece straight away, so only the Blender room ever shows
+  officeG.visible = false; chair.visible = false; mug.visible = false; pot.visible = false;
+  desk.children.forEach((o) => { if (o.userData.leaf) o.visible = false; });
+  const hole = new THREE.MeshBasicMaterial({ colorWrite: false });
+  [top, ...legs, lap].forEach((g) => g.traverse((o) => {
+    if (o.isMesh) { o.material = hole; o.renderOrder = -10; o.castShadow = false; o.receiveShadow = false; }
+    if (o.isLight) o.visible = false;
+  }));
   function usePlate() {
-    officeG.visible = false; chair.visible = false; mug.visible = false; pot.visible = false;
-    desk.children.forEach((o) => { if (o.userData.leaf) o.visible = false; });
-    const hole = new THREE.MeshBasicMaterial({ colorWrite: false });
-    [top, ...legs, lap].forEach((g) => g.traverse((o) => { if (o.isMesh) { o.material = hole; o.renderOrder = -10; o.castShadow = false; o.receiveShadow = false; } }));
     const shadowM = new THREE.ShadowMaterial({ opacity: 0.16 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), shadowM); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.001; floor.receiveShadow = true; root.add(floor);
     const tb = new THREE.Box3().setFromObject(top);
