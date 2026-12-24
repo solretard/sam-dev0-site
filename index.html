@@ -50,6 +50,12 @@ h1 .caret{display:inline-block;width:2px;height:.85em;background:var(--ink);marg
 .spot:hover .lbl,.spot:focus-visible .lbl{opacity:1;transform:none}
 .spot:focus-visible{outline:none}.spot:focus-visible .dot{box-shadow:0 0 0 3px var(--ink)}
 @media (hover:none){.spot .lbl{opacity:1;transform:none}}
+.spot.flip .lbl{left:auto;right:16px}
+@media (max-width:639px){
+  .spot .lbl{font-size:12px;padding:4px 10px;top:-13px}
+  .bubble span.b{white-space:normal;width:max-content;max-width:min(62vw,240px);text-align:center;font-size:13px;line-height:1.35;padding:8px 12px}
+  .bubble i.a{left:-6px;top:10px}.bubble i.c{left:-2px;top:24px}
+}
 .stage:not(.seated) .spot,.stage:not(.seated) .bubble{opacity:0;pointer-events:none}
 .spot,.bubble{transition:opacity .6s ease}
 /* penguin thought bubble */

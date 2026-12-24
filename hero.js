@@ -51,7 +51,13 @@ export function mountHero(stage, glbUrl, onArrive) {
   const rig = new THREE.Group(); scene.add(rig);
   const clock = new THREE.Clock();
   // room spots the HTML dots/bubble follow (world coords match the Blender room)
-  const ANCHORS = { work: new THREE.Vector3(-2.25, 1.0, -1.6), about: new THREE.Vector3(-0.95, 1.28, -1.85), hire: new THREE.Vector3(0.12, 0.8, -0.2) };
+  // each spot lists places in order of preference; the first one on screen is used
+  // (phones are too narrow for the bookshelf, so Work falls back to the notebook on the desk)
+  const ANCHORS = {
+    work: [new THREE.Vector3(-2.25, 1.0, -1.6), new THREE.Vector3(-0.6, 0.64, 0.02)],
+    about: [new THREE.Vector3(-0.95, 1.28, -1.85)],
+    hire: [new THREE.Vector3(0.12, 0.8, -0.2)],
+  };
   const anchorEls = [...stage.querySelectorAll("[data-anchor]")];
   const tmpV = new THREE.Vector3();
   let model, mixer, walk, type, head, hips, lhand;
@@ -156,12 +162,21 @@ export function mountHero(stage, glbUrl, onArrive) {
     if (dbg) { window.__hero = { rig, studio, cam, phase };
     }
     const sw = stage.clientWidth, sh = stage.clientHeight;
+    const narrow = sw < 640;
     for (const el of anchorEls) {
       const k = el.dataset.anchor;
-      if (k === "head") { if (!head) continue; head.getWorldPosition(tmpV); tmpV.y += 0.42; tmpV.x += 0.28; }
-      else tmpV.copy(ANCHORS[k]);
-      tmpV.project(cam);
-      el.style.transform = `translate(${((tmpV.x + 1) / 2 * sw).toFixed(1)}px, ${((1 - tmpV.y) / 2 * sh).toFixed(1)}px)`;
+      let px = 0, py = 0;
+      const toScreen = () => { tmpV.project(cam); px = (tmpV.x + 1) / 2 * sw; py = (1 - tmpV.y) / 2 * sh; };
+      if (k === "head") {
+        if (!head) continue;
+        head.getWorldPosition(tmpV);
+        if (narrow) { tmpV.y += 0.62; } else { tmpV.y += 0.42; tmpV.x += 0.28; }
+        toScreen();
+      } else {
+        for (const a of ANCHORS[k]) { tmpV.copy(a); toScreen(); if (px > 28 && px < sw - 28 && py > 70 && py < sh - 28) break; }
+        el.classList.toggle("flip", px > sw * 0.62);   // label goes on the side with room
+      }
+      el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
     }
     renderer.render(scene, cam);
   }
