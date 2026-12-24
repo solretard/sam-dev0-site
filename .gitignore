@@ -1,0 +1,8 @@
+# Blender working files (too big for GitHub, not needed on the site)
+*.blend
+*.blend1
+3d/test.*
+3d/rot*.jpg
+3d/pfp.png
+.DS_Store
+v2/

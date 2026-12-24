@@ -1,0 +1,9 @@
+*.blend
+*.blend1
+3d/test.*
+3d/rot*.jpg
+3d/pfp.png
+v2/
+index.before-pengu3d.html
+pengu-glb.js
+.DS_Store
